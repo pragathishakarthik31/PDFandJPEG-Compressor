@@ -8,7 +8,13 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout (repo uses SHA-256 object format)
+        shell: pwsh
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git fetch --depth 1 origin ${{ github.sha }}
+          git checkout FETCH_HEAD
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: Stamp version from tag
