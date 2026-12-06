@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Document Toolkit</title><link rel="stylesheet" href="/static/style.css"></head>
+<body>
+<nav>
+  <h1>Document Toolkit</h1><div class="sub">Runs entirely on this PC. Files never leave it.</div>
+  <h2>PDF</h2>
+  <a href="#pdf-compress">Compressor</a><a href="#pdf-merge">Merger</a><a href="#pdf-split">Splitter / Extractor</a>
+  <a href="#pdf-edit">Editor (sign, Word, text)</a><a href="#pdf-ocr">OCR (scanned PDFs)</a><a href="#pdf-sec">Security</a><a href="#pdf-ppt">PDF ⇄ PowerPoint</a>
+  <h2>Images</h2>
+  <a href="#img-compress">JPEG Compressor</a><a href="#img-merge">Image Merger</a><a href="#img-split">Image Splitter</a>
+  <h2>Crypto</h2><a href="#crypto">Crypto Message</a>
+  <h2>App</h2><a href="#updates">⟳ Get Updates</a><div class="sub" id="ver" style="margin-top:6px"></div>
+</nav>
+<main>
+
+<!-- PDF COMPRESS -->
+<section class="tool" id="pdf-compress">
+  <h3 class="t">PDF Compressor</h3><p class="d">Set the size your portal allows. The tool picks the <b>highest image quality</b> that still fits.</p>
+  <div class="card">
+    <label class="drop"><input type="file" accept=".pdf,application/pdf"><span>Drop a PDF here or <b>click to choose</b></span></label><div class="picked"></div>
+    <div class="row">
+      <label>Target size (KB)<input type="number" id="pc-kb" min="5" placeholder="e.g. 200"></label>
+      <span class="seg"><button class="chip sm" data-kb="100">100 KB</button><button class="chip sm" data-kb="200">200 KB</button><button class="chip sm" data-kb="500">500 KB</button><button class="chip sm" data-kb="1024">1 MB</button><button class="chip sm" data-kb="2048">2 MB</button></span>
+    </div>
+    <div class="row"><label>If no target is given<select id="pc-preset"><option value="high">High quality (small saving)</option><option value="balanced" selected>Balanced</option><option value="strong">Strong</option><option value="lossless">Lossless only</option></select></label>
+      <label class="inl"><input type="checkbox" id="pc-raster"> Last resort: convert pages to images if the target can't otherwise be met</label></div>
+    <button class="pri" id="pc-go">Compress</button><div class="res" id="pc-res"></div>
+  </div>
+</section>
+
+<!-- PDF MERGE -->
+<section class="tool" id="pdf-merge">
+  <h3 class="t">PDF Merger</h3><p class="d">Combine PDFs into one. Choose whether newly added files go to the bottom or the top of the list.</p>
+  <div class="card" id="pm-card">
+    <label class="drop"><input type="file" multiple accept=".pdf,application/pdf"><span>Drop PDFs here or <b>click to add</b></span></label>
+    <div class="row"><b>Add new files at:</b><span class="seg"><label class="inl"><input type="radio" name="pm-pos" value="bottom" checked> Bottom (ascending - latest last)</label><label class="inl"><input type="radio" name="pm-pos" value="top"> Top (descending - latest first)</label></span></div>
+    <div class="files"></div>
+    <div class="row"><button class="rev">Reverse order</button><button class="clr">Clear</button><button class="pri" id="pm-go">Merge</button></div><div class="res" id="pm-res"></div>
+  </div>
+</section>
+
+<!-- PDF SPLIT -->
+<section class="tool" id="pdf-split">
+  <h3 class="t">PDF Splitter / Extractor</h3><p class="d">Pick pages (click thumbnails or type ranges). Page size and rotation of each page are kept.</p>
+  <div class="card">
+    <label class="drop"><input type="file" accept=".pdf,application/pdf"><span>Drop a PDF here or <b>click to choose</b></span></label><div class="picked"></div>
+    <div class="grid" id="ps-grid" hidden></div>
+    <div class="row"><label style="flex:1">Pages (e.g. 1-3, 5, 8-, last)<input type="text" id="ps-spec" placeholder="1-3,5,8-"></label></div>
+    <div class="row"><b>Output:</b><span class="seg">
+      <label class="inl"><input type="radio" name="ps-mode" value="single" checked> One PDF with all selected pages</label>
+      <label class="inl"><input type="radio" name="ps-mode" value="pages"> A separate PDF per page (ZIP)</label>
+      <label class="inl"><input type="radio" name="ps-mode" value="groups"> One PDF per comma-separated part (ZIP)</label></span></div>
+    <button class="pri" id="ps-go">Extract</button><div class="res" id="ps-res"></div>
+  </div>
+</section>
+
+<!-- PDF EDIT -->
+<section class="tool" id="pdf-edit">
+  <h3 class="t">PDF Editor</h3><p class="d">Sign a PDF, or convert it to Word / text.</p>
+  <div class="tabs"><button class="on" data-pane="pe-sign">Insert signature</button><button data-pane="pe-conv">Convert to Word / Text</button></div>
+  <div class="pane on" id="pe-sign"><div class="card">
+    <label class="drop"><input type="file" accept=".pdf,application/pdf"><span>Drop the PDF to sign or <b>click to choose</b></span></label><div class="picked"></div>
+    <div id="pe-work" hidden>
+      <div class="two" style="margin-top:14px">
+        <div><h4>1. Your signature</h4>
+          <div class="row"><label>Upload image (PNG/JPG)<input type="file" id="pe-sigfile" accept="image/*"></label></div>
+          <div class="hint">…or draw it:</div>
+          <canvas class="pad" id="pe-pad" width="420" height="140"></canvas>
+          <div class="row"><button id="pe-use">Use drawing</button><button id="pe-clear">Clear</button></div>
+        </div>
+        <div><h4>2. Where to place it</h4>
+          <div class="hint">Drag the box on the page; drag the corner to resize.</div>
+          <div class="row"><label>Apply on pages<input type="text" id="pe-pages" value="1"></label><button id="pe-add">Add placement</button></div>
+          <div id="pe-list" class="hint"></div>
+          <label class="inl" id="pe-fieldrow" hidden><input type="checkbox" id="pe-fields"> <span></span></label>
+        </div>
+      </div>
+      <div class="row"><button id="pe-prev">◀</button><span id="pe-pg">Page 1</span><button id="pe-next">▶</button></div>
+      <div class="stage" id="pe-stage"><img id="pe-img" alt=""><div class="sigbox" id="pe-box" hidden><img alt=""><i></i></div></div>
+      <div class="row"><button class="pri" id="pe-go">Apply signature &amp; download</button></div>
+    </div><div class="res" id="pe-res"></div>
+  </div></div>
+  <div class="pane" id="pe-conv"><div class="card">
+    <label class="drop"><input type="file" accept=".pdf,application/pdf"><span>Drop a PDF here or <b>click to choose</b></span></label><div class="picked"></div>
+    <div class="row"><label>Pages (blank = all)<input type="text" id="pv-spec" placeholder="1-3,5"></label></div>
+    <div class="row"><label class="inl"><input type="checkbox" id="pv-ocr" checked> Scanned PDF? Read it with OCR first</label></div>
+    <div class="row"><button class="pri" id="pv-word">Convert to Word (.docx)</button><button class="pri" id="pv-text">Convert to Text (.txt)</button></div>
+    <div class="hint">Word output keeps layout, tables, images and fonts as closely as possible. Scanned (image-only) PDFs have no text to convert - they need OCR.</div>
+    <div class="res" id="pv-res"></div>
+  </div></div>
+</section>
+
+<!-- PDF OCR -->
+<section class="tool" id="pdf-ocr">
+  <h3 class="t">OCR - make scanned PDFs searchable</h3><p class="d">Adds an invisible text layer so text can be searched and copied. The page looks exactly the same.</p>
+  <div class="card">
+    <label class="drop"><input type="file" accept=".pdf,application/pdf"><span>Drop a scanned PDF here or <b>click to choose</b></span></label><div class="picked"></div>
+    <div class="row"><label>Pages (blank = all)<input type="text" id="po-spec" placeholder="1-3,5"></label>
+      <label>Scan detail<select id="po-dpi"><option value="150">Fast (150 dpi)</option><option value="200" selected>Normal (200 dpi)</option><option value="300">Best for small print (300 dpi)</option></select></label>
+      <label class="inl"><input type="checkbox" id="po-redo"> Redo pages that already have text</label></div>
+    <button class="pri" id="po-go">Run OCR</button><div class="res" id="po-res"></div>
+    <div class="hint" style="margin-top:10px">Reads English and other Latin-script text (and Chinese). Indian-language scripts (Hindi, Tamil, etc.) are not supported by this engine. The first run may take a few seconds to start.</div>
+  </div>
+</section>
+
+<!-- PDF SECURITY -->
+<section class="tool" id="pdf-sec">
+  <h3 class="t">PDF Security</h3><p class="d">Remove a password so the file opens freely, or lock a PDF with your own password (AES-256).</p>
+  <div class="two">
+    <div class="card"><h4>Remove password</h4>
+      <label class="drop"><input type="file" accept=".pdf,application/pdf"><span>Choose protected PDF</span></label><div class="picked"></div>
+      <div class="row"><label>Current password<input type="password" id="pu-pw" autocomplete="off"></label></div>
+      <button class="pri" id="pu-go">Remove password</button><div class="res" id="pu-res"></div></div>
+    <div class="card"><h4>Secure PDF</h4>
+      <label class="drop"><input type="file" accept=".pdf,application/pdf"><span>Choose PDF to protect</span></label><div class="picked"></div>
+      <div class="row"><label>Password to open<input type="password" id="pp-pw" autocomplete="new-password"></label></div>
+      <div class="row"><label class="inl"><input type="checkbox" id="pp-print" checked> Allow printing</label><label class="inl"><input type="checkbox" id="pp-copy" checked> Allow copying text</label><label class="inl"><input type="checkbox" id="pp-edit"> Allow editing</label></div>
+      <button class="pri" id="pp-go">Protect</button><div class="res" id="pp-res"></div></div>
+  </div>
+</section>
+
+<!-- PDF <-> PPT -->
+<section class="tool" id="pdf-ppt">
+  <h3 class="t">PDF ⇄ PowerPoint</h3><p class="d">Convert in either direction.</p>
+  <div class="two">
+    <div class="card"><h4>PDF → PowerPoint</h4>
+      <label class="drop"><input type="file" accept=".pdf,application/pdf"><span>Choose PDF</span></label><div class="picked"></div>
+      <div class="row"><span class="seg"><label class="inl"><input type="radio" name="pt-mode" value="exact" checked> Exact look (each page as a picture)</label><label class="inl"><input type="radio" name="pt-mode" value="editable"> Editable text (real text boxes over the graphics)</label></span></div>
+      <button class="pri" id="pt-go">Convert to .pptx</button><div class="res" id="pt-res"></div></div>
+    <div class="card"><h4>PowerPoint → PDF</h4>
+      <label class="drop"><input type="file" accept=".pptx,.ppt"><span>Choose PowerPoint file</span></label><div class="picked"></div>
+      <div class="hint" style="margin:10px 0">Uses Microsoft PowerPoint (or LibreOffice) installed on this PC for full fidelity.</div>
+      <button class="pri" id="tp-go">Convert to PDF</button><div class="res" id="tp-res"></div></div>
+  </div>
+</section>
+
+<!-- IMG COMPRESS -->
+<section class="tool" id="img-compress">
+  <h3 class="t">JPEG Compressor</h3><p class="d">Give a target size (e.g. photo/signature uploads); the highest quality that fits is used. Output is JPEG.</p>
+  <div class="card">
+    <label class="drop"><input type="file" accept="image/*"><span>Drop an image here or <b>click to choose</b></span></label><div class="picked"></div>
+    <div class="row"><label>Target size (KB)<input type="number" id="ic-kb" min="1" placeholder="e.g. 50"></label>
+      <span class="seg"><button class="chip sm" data-kb="20">20</button><button class="chip sm" data-kb="50">50</button><button class="chip sm" data-kb="100">100</button><button class="chip sm" data-kb="200">200</button><button class="chip sm" data-kb="500">500</button></span>
+      <label>Quality if no target (<span id="ic-qv">85</span>)<input type="range" id="ic-q" min="30" max="100" value="85"></label></div>
+    <div class="row"><label>Width px (optional)<input type="number" id="ic-w" min="1"></label><label>Height px (optional)<input type="number" id="ic-h" min="1"></label>
+      <label>Resize mode<select id="ic-fit"><option value="fit">Fit inside (keep proportions)</option><option value="exact">Exact size (crop to fill)</option></select></label></div>
+    <button class="pri" id="ic-go">Compress</button><div class="res" id="ic-res"></div>
+  </div>
+</section>
+
+<!-- IMG MERGE -->
+<section class="tool" id="img-merge">
+  <h3 class="t">Image Merger</h3><p class="d">Combine JPEG / PNG / TIFF / GIF files (multi-frame files are expanded) into one file.</p>
+  <div class="card" id="im-card">
+    <label class="drop"><input type="file" multiple accept="image/*,.tif,.tiff"><span>Drop images here or <b>click to add</b></span></label>
+    <div class="row"><b>Add new files at:</b><span class="seg"><label class="inl"><input type="radio" name="im-pos" value="bottom" checked> Bottom (ascending)</label><label class="inl"><input type="radio" name="im-pos" value="top"> Top (descending)</label></span></div>
+    <div class="files"></div>
+    <div class="row"><label>Output<select id="im-out"><option value="pdf">Multi-page PDF</option><option value="stitch">One long picture (stitched)</option><option value="tiff">Multi-page TIFF</option><option value="gif">Animated GIF</option></select></label>
+      <label id="im-pagel">PDF page size<select id="im-page"><option value="original">Same as each image</option><option value="a4">A4, image centred</option></select></label>
+      <label id="im-dirl" hidden>Direction<select id="im-dir"><option value="vertical">Top to bottom</option><option value="horizontal">Left to right</option></select></label>
+      <label id="im-fmtl" hidden>Format<select id="im-fmt"><option value="jpeg">JPEG</option><option value="png">PNG</option></select></label></div>
+    <div class="row"><button class="rev">Reverse order</button><button class="clr">Clear</button><button class="pri" id="im-go">Merge</button></div><div class="res" id="im-res"></div>
+  </div>
+</section>
+
+<!-- IMG SPLIT -->
+<section class="tool" id="img-split">
+  <h3 class="t">Image Splitter / Extractor</h3><p class="d">Open a multi-frame TIFF/GIF (or several images), choose the pictures you want, and save them separately or combined.</p>
+  <div class="card">
+    <label class="drop"><input type="file" multiple accept="image/*,.tif,.tiff"><span>Drop image(s) here or <b>click to choose</b></span></label><div class="picked"></div>
+    <div class="grid" id="is-grid" hidden></div>
+    <div class="row"><label style="flex:1">Pictures (e.g. 1-3, 5)<input type="text" id="is-spec"></label></div>
+    <div class="row"><label>Save as<select id="is-mode"><option value="separate">Separate files (ZIP)</option><option value="pdf">One PDF</option><option value="tiff">One multi-page TIFF</option><option value="gif">One animated GIF</option></select></label>
+      <label id="is-fmtl">File format<select id="is-fmt"><option value="jpeg">JPEG</option><option value="png">PNG</option><option value="tiff">TIFF</option><option value="gif">GIF</option></select></label></div>
+    <button class="pri" id="is-go">Extract</button><div class="res" id="is-res"></div>
+  </div>
+</section>
+
+<!-- CRYPTO -->
+<section class="tool" id="crypto">
+  <h3 class="t">Crypto Message</h3><p class="d">Share a file's password without typing it. Send only the harmless-looking <b>cryptic word</b>; the receiver also needs the <b>common keyword</b> you agreed on through another channel.</p>
+  <div class="two">
+    <div class="card"><h4>Sender: hide the password</h4>
+      <div class="row"><label style="flex:1">File password<input type="text" id="cm-pw" style="width:100%"></label></div>
+      <div class="row"><label style="flex:1">Common keyword (agreed separately)<input type="text" id="cm-kw" style="width:100%"></label></div>
+      <button class="pri" id="cm-enc">Create cryptic word</button>
+      <div class="out" id="cm-out" hidden></div><div class="row"><button id="cm-copy" hidden>Copy word</button></div><div class="res" id="cm-eres"></div></div>
+    <div class="card"><h4>Receiver: reveal the password</h4>
+      <div class="row"><label style="flex:1">Cryptic word received<input type="text" id="cd-word" style="width:100%"></label></div>
+      <div class="row"><label style="flex:1">Common keyword<input type="text" id="cd-kw" style="width:100%"></label></div>
+      <button class="pri" id="cm-dec">Reveal password</button>
+      <div class="out" id="cd-out" hidden></div><div class="res" id="cd-res"></div></div>
+  </div>
+  <div class="hint">Nothing is stored. The same password produces a different word each time; a wrong keyword is detected rather than showing garbage.</div>
+</section>
+<section class="tool" id="updates">
+  <h3 class="t">Get Updates</h3><p class="d">Checks GitHub for a newer release of this toolkit. Only this check goes online - your documents never do.</p>
+  <div class="card"><div id="up-status">Checking…</div>
+    <div class="row"><button id="up-check">Check again</button><button class="pri" id="up-install" hidden>Download &amp; install update</button><a id="up-page" target="_blank" rel="noopener" hidden>Open release page</a></div>
+    <pre id="up-notes" class="hint" style="white-space:pre-wrap"></pre><div class="res" id="up-res"></div></div>
+</section>
+</main>
+<script src="/static/app.js"></script>
+</body></html>

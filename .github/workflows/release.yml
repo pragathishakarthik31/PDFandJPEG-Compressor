@@ -1,0 +1,27 @@
+name: Release exe
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Stamp version from tag
+        shell: pwsh
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart("v")
+          (Get-Content version.py) -replace 'VERSION = ".*"', "VERSION = `"$v`"" | Set-Content version.py
+      - name: Build
+        shell: cmd
+        run: |
+          python -m pip install -r requirements.txt pyinstaller
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --name DocumentToolkit --add-data "static;static" --collect-all rapidocr_onnxruntime --collect-all pdf2docx --hidden-import fitz --exclude-module tkinter --exclude-module matplotlib launcher.py
+      - name: Publish release
+        shell: bash
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create "${{ github.ref_name }}" dist/DocumentToolkit.exe --title "Document Toolkit ${{ github.ref_name }}" --generate-notes

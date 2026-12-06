@@ -1,0 +1,25 @@
+I like to create a bundle of Tools basically utility that suits my need. This tool will compress PDF and JPEG without compromising quality (mostly for uploading in government portals that requires uploading of JPEG/PDFs with certain Kilo Byte size) as we select the options from. What my though process is as below.
+	I. PDF Utility
+		A. PDF Compressor
+			1. It compresses the heavy file without compromising quality. It should have the option to select the file size, so that our tool can select the compression ratio automatically (without compromising the quality).
+		B. PDF Merger
+			1. This utility will make multiple PDFs into a single file as it suggests. One difference is, our tool can add the pages on top or bottom as the user wishes to (because some has the files already merged in ascending order so that the latest should be appended on the bottom or last and vice versa if they merged in descending order)
+		C. PDF Splitter or PDF Extractor:
+			1. This utility will help to save the certain page of PDF as separate single file. And the selected content will be made as a single/ multiple pages as we select the content from (It has to follow the page settings, if they select the random contents from the multiple pages in the PDF file.
+		D. PDF Editor:
+			1. This Utility will help to edit the PDFs. Insert signature t the signature field of PDF/ PDFs.
+			2. Convert and Save PDFs to Word/Text format without any change from source format and alignment. 
+		E. PDF Security:
+			1. Remove Password: It will help to remove the password that comes with. If we give the password, this utility will remove the password and will give the pdf file to open without password (it is very much needed to share the documents to be shared with financial institutions). 
+			2. Secure PDF: It will protect the PDF with the password we select to protect with.
+		F. PDF to Powerpoint
+			1. This utility will make the PDF to Powerpoint with full compatibility, alignment and formatting of the source PDF and vice versa. 
+	II. JPEG Utility:
+		A. JPEG Compressor
+			1. It compresses the heavy file without compromising quality. It should have the option to select the file size, so that our tool can select the compression ratio automatically (without compromising the quality).
+		B. JPEG Merger
+			1. This utility will make multiple JPEG/PNG/TIFF/GIFs into a single file as it suggests. One difference is, our tool can add the pages on top or bottom as the user wishes to (because some has the files already merged in ascending order so that the latest should be appended on the bottom or last and vice versa if they merged in descending order)
+		C. JPEG Splitter or PDF Extractor:
+			1. This utility will help to save the certain picture in the photo album of JPEG/PNG/TIFF/GIF as separate single file. And the selected photos will be made as a single/ multiple photos as we select the photos from (It has to follow the page settings, if they select the random contents from the multiple pages in the PDF file.
+	III. Crypto Message:
+		A. Cryptic Letter: This random word will contain the password we set for the file/files that we share on the internet. Instead of typing the password in Chat/Email and other medium. It will create a cryptic word that will look like a legitimate looking word. Post decryption in the receiver side, will disclose the actual password. It should contain two parts - a. Cryptic word (that contains the actual password) and a common keyword which we need to agreee on over other medium of exchange. Example: The actual password is password123, our utility will create a random word 'Persona'. We share the word 'Persona' to the receiver of the file in the chat or Email. Once the receiver feeds this Persona in our Crypto Message utility (used in his system) along with the common keyword we agreed to share over other medium, it will show the actual password 'password123'. So that he can use this password to open the file. 
