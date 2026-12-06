@@ -46,3 +46,7 @@ canvas.pad{border:1px solid var(--line);border-radius:8px;background:#fff;touch-
 .out{font:600 20px Consolas,monospace;background:#effaf9;border:1px solid #b6e2de;border-radius:8px;padding:12px;margin-top:10px;word-break:break-word}
 .hint{font-size:13px;color:var(--mute)}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media(max-width:900px){body{flex-direction:column}nav{width:auto;height:auto;position:static}.two{grid-template-columns:1fr}}
+table.about{border-collapse:collapse;width:100%}
+table.about th{text-align:left;width:230px;color:var(--mute);font-weight:600;padding:12px 8px;border-bottom:1px solid var(--line)}
+table.about td{padding:12px 8px;border-bottom:1px solid var(--line)}table.about tr:last-child>*{border-bottom:0}
+table.about a{color:var(--acc2)}

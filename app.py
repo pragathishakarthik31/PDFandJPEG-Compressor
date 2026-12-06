@@ -93,7 +93,15 @@ def kb_target():
 
 @app.get("/")
 def index():
-    return send_from_directory(STATIC, "index.html")
+    """Serve one self-contained page (CSS + JS inlined) so it renders the same on every PC,
+    regardless of how Windows maps file types."""
+    rd = lambda n: open(os.path.join(STATIC, n), encoding="utf-8").read()
+    html = rd("index.html")
+    html = html.replace('<link rel="stylesheet" href="/static/style.css">', "<style>" + rd("style.css") + "</style>")
+    html = html.replace('<script src="/static/app.js"></script>', "<script>" + rd("app.js").replace("</script", "<\/script") + "</script>")
+    r = app.response_class(html, mimetype="text/html")
+    r.headers["Cache-Control"] = "no-store"
+    return r
 
 
 # ---------------------------------------------------------- sessions/preview

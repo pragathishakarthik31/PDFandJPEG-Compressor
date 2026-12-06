@@ -293,7 +293,7 @@ async function makeSession(files, kind) {
 // ---------- app lifecycle + updates
 setInterval(() => fetch('/api/ping', { method: 'POST' }).catch(() => { }), 4000); fetch('/api/ping', { method: 'POST' });
 addEventListener('pagehide', () => navigator.sendBeacon('/api/bye'));
-fetch('/api/version').then(r => r.json()).then(j => $('#ver').textContent = 'Version ' + j.version);
+fetch('/api/version').then(r => r.json()).then(j => { $('#ver').textContent = 'Version ' + j.version; $('#dev-ver').textContent = j.version; });
 {
   const st = $('#up-status'), inst = $('#up-install'), pg = $('#up-page');
   async function check() {
