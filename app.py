@@ -214,8 +214,17 @@ def pdf_sign():
 @api
 def pdf_to_word():
     data, name = pdf_in()
-    out = pdf_tools.pdf_to_word(data, request.form.get("spec") or None, request.form.get("ocr") == "1")
-    return reply(out, "docx", name, len(data))
+    out, note = pdf_tools.pdf_to_word(data, request.form.get("spec") or None, request.form.get("ocr") == "1",
+                                      request.form.get("font", ""))
+    return reply(out, "docx", name, len(data), [note])
+
+
+@app.post("/api/pdf/fonts")
+@api
+def pdf_fonts():
+    from core import word_fix
+    data, _ = pdf_in()
+    return jsonify(word_fix.analyze_fonts(data))
 
 
 @app.post("/api/pdf/to-text")

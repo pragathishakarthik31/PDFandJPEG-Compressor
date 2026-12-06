@@ -85,6 +85,8 @@
     <label class="drop"><input type="file" accept=".pdf,application/pdf"><span>Drop a PDF here or <b>click to choose</b></span></label><div class="picked"></div>
     <div class="row"><label>Pages (blank = all)<input type="text" id="pv-spec" placeholder="1-3,5"></label></div>
     <div class="row"><label class="inl"><input type="checkbox" id="pv-ocr" checked> Scanned PDF? Read it with OCR first</label></div>
+    <div class="row"><label>Font for non-English text<select id="pv-font"><option value="">Auto (match the script)</option><option value="keep">Keep the PDF&#39;s own font</option></select></label></div>
+    <div class="hint" id="pv-fontinfo">Choose a PDF and its fonts/scripts are detected here. Pick a font to override if the Word text shows boxes.</div>
     <div class="row"><button class="pri" id="pv-word">Convert to Word (.docx)</button><button class="pri" id="pv-text">Convert to Text (.txt)</button></div>
     <div class="hint">Word output keeps layout, tables, images and fonts as closely as possible. Scanned (image-only) PDFs have no text to convert - they need OCR.</div>
     <div class="res" id="pv-res"></div>

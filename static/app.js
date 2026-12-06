@@ -210,8 +210,22 @@ async function makeSession(files, kind) {
 }
 // ---------- PDF -> Word / Text
 {
-  const root = $('#pe-conv'), f = singleFile(root);
-  const go = (url) => () => { const fd = new FormData(); fd.append('file', need(f.file)); fd.append('spec', $('#pv-spec').value); fd.append('ocr', $('#pv-ocr').checked ? 1 : 0); return call(url, fd); };
+  const root = $('#pe-conv');
+  const sel = $('#pv-font'), info = $('#pv-fontinfo');
+  const f = singleFile(root, async file => {
+    sel.length = 2; info.textContent = 'Detecting fonts…';
+    try {
+      const fd = new FormData(); fd.append('file', file);
+      const r = await fetch('/api/pdf/fonts', { method: 'POST', body: fd });
+      const j = await r.json(); if (!r.ok) throw new Error(j.error);
+      const opt = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; return o; };
+      if (j.recommended.length) { const g = document.createElement('optgroup'); g.label = 'Recommended for this text'; j.recommended.forEach(n => g.append(opt(n, n))); sel.append(g); }
+      const g2 = document.createElement('optgroup'); g2.label = 'All installed fonts'; j.installed.forEach(n => g2.append(opt(n, n))); sel.append(g2);
+      const lines = j.fonts.map(x => `${x.name}${x.scripts.length ? ' [' + x.scripts.join(', ') + ']' : ''}${x.legacy ? ' - legacy font: install it on this PC and choose "Keep the PDF own font"' : (x.installed ? '' : ' - not installed here')}`);
+      info.textContent = 'Fonts in PDF: ' + lines.join(' | ') + (j.scripts.length ? '. Auto will use: ' + Object.entries(j.suggested).map(([k, v]) => `${k} → ${v}`).join(', ') + '.' : '.');
+    } catch (e) { info.textContent = 'Could not detect fonts: ' + e.message; }
+  });
+  const go = (url) => () => { const fd = new FormData(); fd.append('file', need(f.file)); fd.append('spec', $('#pv-spec').value); fd.append('ocr', $('#pv-ocr').checked ? 1 : 0); fd.append('font', sel.value); return call(url, fd); };
   run($('#pv-word'), $('#pv-res'), go('/api/pdf/to-word')); run($('#pv-text'), $('#pv-res'), go('/api/pdf/to-text'));
 }
 // ---------- OCR

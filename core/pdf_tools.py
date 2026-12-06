@@ -109,6 +109,15 @@ def _rasterize(data, dpi, q):
 def compress_pdf(data, target=None, preset="balanced", allow_raster=False):
     notes = []
     doc = open_pdf(data)
+    if target:  # shrink embedded fonts + drop metadata (often the bulk of a text PDF)
+        try:
+            doc.subset_fonts()
+        except Exception:
+            pass
+        try:
+            doc.set_metadata({})
+        except Exception:
+            pass
     base = _save(doc)
     doc.close()
     best = base if len(base) < len(data) else data
@@ -161,7 +170,8 @@ def compress_pdf(data, target=None, preset="balanced", allow_raster=False):
                 break
         notes.append("Pages were converted to images to reach the target (text is no longer selectable).")
     if target and len(best) > target:
-        notes.append(f"WARNING: could not reach {kb(target)}; smallest achieved is {kb(len(best))}.")
+        notes.append(f"WARNING: could not reach {kb(target)}; smallest achieved is {kb(len(best))}."
+                     + ("" if allow_raster else " Tick 'Last resort: convert pages to images' to go smaller (text will no longer be selectable)."))
     return best, notes
 
 
@@ -302,25 +312,51 @@ def pdf_to_text(data, spec=None, ocr=False):
     return text.encode("utf-8")
 
 
-def pdf_to_word(data, spec=None, ocr=False):
+def pdf_to_word(data, spec=None, ocr=False, font=""):
+    """Returns (docx_bytes, note)."""
     import os
-    if ocr and not has_text_layer(data):
-        data = ocr_pdf(data, spec)[0]
     import tempfile
     from pdf2docx import Converter
+    from . import word_fix
+    if ocr and not has_text_layer(data):
+        data = ocr_pdf(data, spec)[0]
     doc = open_pdf(data)
     n = len(doc)
     pages = parse_pages(spec, n) if spec else None
     doc.close()
-    with tempfile.TemporaryDirectory() as td:
-        src, dst = os.path.join(td, "in.pdf"), os.path.join(td, "out.docx")
-        open(src, "wb").write(data)
-        cv = Converter(src)
-        try:
-            cv.convert(dst, pages=pages)
-        finally:
-            cv.close()
-        return open(dst, "rb").read()
+    order = list(pages) if pages is not None else list(range(n))
+
+    def convert(pdf_bytes):
+        with tempfile.TemporaryDirectory() as td:
+            src, dst = os.path.join(td, "in.pdf"), os.path.join(td, "out.docx")
+            open(src, "wb").write(pdf_bytes)
+            cv = Converter(src)
+            try:
+                cv.convert(dst, pages=pages)
+            finally:
+                cv.close()
+            return open(dst, "rb").read()
+
+    notes = []
+    out = None
+    try:  # signatures/stamps become floating pictures at their exact spot instead of flowing into text
+        lifted_pdf, lifted = word_fix.lift_small_images(data, pages)
+        if lifted:
+            res = word_fix.float_images(convert(lifted_pdf), lifted, order)
+            if res:
+                out = res[0]
+                notes.append(f"{res[1]} signature/stamp image(s) placed at their original position.")
+    except Exception:
+        out = None
+    if out is None:
+        out = convert(data)
+    try:
+        out, fnote = word_fix.fix_fonts(out, font)
+        if fnote:
+            notes.append(fnote)
+    except Exception:
+        pass
+    return out, " ".join(notes)
 
 
 # --------------------------------------------------------------------- OCR
